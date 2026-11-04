@@ -1,0 +1,67 @@
+---
+title: "Practical_2_Data_Frames_and_Plots/worked_example.qmd"
+---
+
+```{r}
+library(gt)
+library(tidyverse)
+library(maps)
+breeding_site <- read_csv("data/breeding_site_locations.csv")
+gt(breeding_site)
+```
+```{r}
+colnames(breeding_site)
+```
+```{r}
+glimpse(breeding_site)
+```
+```{r}
+print(nrow(breeding_site))
+print(ncol(breeding_site))
+print(dim(breeding_site))
+
+```
+this is the number or rows, columns and both. 
+
+```{r}
+migratory_connectivity<-read_csv("data/migratory_connectivity_dataset.csv")
+```
+```{r}
+gt(head(migratory_connectivity))
+```
+visualisation of top 10 rows of migration connectivity.
+```{r}
+glimpse(migratory_connectivity)
+```
+
+```{r}
+breeding_site_selected = breeding_site |> 
+  select(Site, Longitude, Latitude) |>
+  distinct () |>
+  rename(Breeding_Longitude = Longitude, Breeding_Latitude = Latitude)
+
+gt(breeding_site_selected)
+```
+this table shows selected columns
+```{r}
+bird_migration_selected = migratory_connectivity |>
+  select(Site, winterLongitude, winterLatitude, pslon, pslat, iblon, iblat, awestlon, awestlat) |>
+  distinct () |>
+  rename(Winter_Longitude = winterLongitude, Winter_Latitude = winterLatitude, Stopover_Longitude =pslon, Stopover_Latitude = pslat, Iberian_Longitude= iblon, Iberian_Latitude= iblat, Westmost_Longitude= awestlon, Westmost_Latitude = awestlat)
+
+gt(bird_migration_selected)
+```
+table created for migration data
+
+```{r}
+bird_breeding_exc <- breeding_site_selected |> 
+  filter(Site != "Spain")
+
+gt(bird_breeding_exc)
+
+bird_migration_exc <- bird_migration_selected |>
+  filter(Site != "Spain")
+
+gt(bird_migration_exc)
+```
+
