@@ -65,3 +65,85 @@ bird_migration_exc <- bird_migration_selected |>
 gt(bird_migration_exc)
 ```
 
+Part 2 
+```{r}
+bird_migration_grouped <- bird_migration_exc |>
+  group_by(Site)
+
+glimpse(bird_migration_grouped)
+```
+```{r}
+lat_df <- bird_migration_grouped |>
+  summarise(Highest_Lat_Stopover = max(Stopover_Latitude, na.rm = TRUE))
+
+gt(lat_df)
+```
+```{r}
+lat_df <- bird_migration_grouped |>
+  summarise(
+    Highest_Lat_Stopover = max(Stopover_Latitude, na.rm = TRUE),
+    Lowest_Lat_Stopover = min(Stopover_Latitude, na.rm = TRUE),
+    Mean_Lat_Stopover = mean(Stopover_Latitude, na.rm = TRUE),
+    Highest_Lat_Winter = max(Winter_Latitude, na.rm = TRUE),
+    Lowest_Lat_Winter = min(Winter_Latitude, na.rm = TRUE),
+    Mean_Lat_Winter = mean(Winter_Latitude, na.rm = TRUE)
+  )
+
+gt(lat_df)
+```
+```{r}
+bird_migration_grouped <- bird_migration_exc|> group_by(Site)
+
+bird_migration_summary <- bird_migration_grouped |>
+  summarise(
+    Stopover_latitude = median(Stopover_Latitude, na.rm = TRUE),
+    Stopover_longitude = median(Stopover_Longitude, na.rm = TRUE),
+    Iberian_latitude = median(Iberian_Latitude, na.rm = TRUE),
+    Iberian_longitude = median(Iberian_Longitude, na.rm = TRUE),
+    Westmost_latitude = median(Westmost_Latitude, na.rm = TRUE),
+    Westmost_longitude = median(Westmost_Longitude, na.rm = TRUE),
+    Winter_latitude = median(Winter_Latitude, na.rm = TRUE),
+    Winter_longitude = median(Winter_Longitude, na.rm = TRUE)
+  )
+
+gt(bird_migration_summary)
+```
+```{r}
+combined_bird_data <- full_join(bird_breeding_exc, bird_migration_summary)
+
+gt(combined_bird_data)
+```
+```{r}
+combined_bird_piv <- combined_bird_data |>
+  pivot_longer(
+    cols = ends_with (c("_Longitude","_Latitude")),
+    names_sep = "_",
+    names_to = c("Location_Type", ".value")
+  )
+gt(combined_bird_piv)
+```
+```{r}
+keep_LocationsS <- c("Breeding","Stopover","Winter")
+
+spring_data <- combined_bird_piv |>
+  filter(Location_Type %in% keep_LocationsS)
+
+gt(spring_data)
+
+
+```
+
+```{r}
+keep_locationsW <- c("Breeding","Iberian","Westmost","Winter")
+
+autumn_data <- combined_bird_piv |>
+  filter(Location_Type %in% keep_locationsW)
+
+gt(autumn_data)
+```
+
+
+```{r}
+write_csv(spring_data, "output/birds_spring.csv")
+write_csv(autumn_data, "output/birds_autumn.csv")
+```
